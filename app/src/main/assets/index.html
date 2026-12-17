@@ -82,58 +82,131 @@ function makeCar(color=0xe52b52,isPlayer=false){
  scene.add(root);return root
 }
 function makeCity(){
- const ground=new THREE.Mesh(new THREE.PlaneGeometry(1800,1800),mat(0x101a26,.96));ground.rotation.x=-Math.PI/2;ground.position.y=-.22;scene.add(ground);
- // Main multi-lane boulevard with sidewalks, shoulders and clear lane markings.
- box(38,.12,1600,asphalt,0,-.08,-120);
- box(2,.08,1600,mat(0x344452,.75),-20,-.1,-120);box(2,.08,1600,mat(0x344452,.75),20,-.1,-120);
- for(const x of [-5.8,5.8])for(let z=650;z>-900;z-=13)box(.16,.025,5.5,mat(0xb7c9d8,.55),x,.005,z);
- for(const x of [-18.8,18.8])box(.55,.24,1600,mat(0x7d8994,.8),x,.02,-120);
- // Cross streets and intersection markings.
- for(let z=540;z>-820;z-=140){
-  box(900,.09,15,asphalt,0,-.06,z);
-  for(let x=-420;x<420;x+=18)box(5,.025,.18,mat(0xd4dce5,.6),x,.01,z-10);
-  for(let x=-17;x<=17;x+=3.4)box(.18,.025,8,mat(0xd8e5ed,.5),x,.01,z-23);
- }
- // Buildings in repeating city blocks, kept outside the boulevard.
- for(let side of [-1,1])for(let block=0;block<12;block++){
-  const z=520-block*105;
-  for(let row=0;row<2;row++){
-   const x=side*(43+row*24+Math.random()*5);
-   const w=15+Math.random()*12,d=22+Math.random()*28,h=24+Math.random()*82;
-   const shell=mat([0x172638,0x263342,0x30323d,0x142b39,0x242b3a][Math.floor(Math.random()*5)],.58,.34);
-   box(w,h,d,shell,x,h/2,z+(Math.random()-.5)*26);
-   const faceZ=z+(side<0?d/2:-d/2);
-   const cols=Math.max(3,Math.floor(w/2.2)),floors=Math.floor(h/3.1);
-   for(let fl=1;fl<floors;fl++)for(let c=0;c<cols;c++){
-    const wx=x-w/2+(c+.5)*w/cols;
-    const lit=Math.random()>.32;
-    const wm=new THREE.MeshStandardMaterial({color:lit?0x9fc9e2:0x152638,emissive:lit?0x3c789d:0x07111b,emissiveIntensity:lit?.55:.15,roughness:.28,metalness:.35});
-    box(w/cols*.62,1.05,.055,wm,wx,fl*3.1,faceZ+side*.045);
+ // TOKYO NIGHT DISTRICT: an explorable 8 x 8 city grid.
+ const ground=new THREE.Mesh(new THREE.PlaneGeometry(1500,1500),mat(0x111b28,.98));ground.rotation.x=-Math.PI/2;ground.position.y=-.28;scene.add(ground);
+ const roadMat=mat(0x151f2b,.82,.12),sideMat=mat(0x394653,.9),lineMat=mat(0x9cb8c9,.62),curbMat=mat(0x687987,.8);
+ const roadStep=140,extent=560;
+ // Streets, sidewalks, curbs and intersections form a connected city grid.
+ for(let n=-4;n<=4;n++){
+  const p=n*roadStep, main=(n===0||Math.abs(n)===2),w=main?38:25;
+  box(w,.16,1200,roadMat,p,-.13,0);
+  box(1200,.16,w,roadMat,0,-.13,p);
+  for(const side of [-1,1]){
+   box(2.4,.24,1200,sideMat,p+side*(w/2+2),-.04,0);
+   box(1200,.24,2.4,sideMat,0,-.04,p+side*(w/2+2));
+   box(.22,.18,1200,curbMat,p+side*(w/2+3.2),.02,0);
+   box(1200,.18,.22,curbMat,0,.02,p+side*(w/2+3.2));
+  }
+  // Broken lane markings along long avenues.
+  for(let z=-590;z<590;z+=22){
+   if(Math.abs(p)<1){
+    box(.22,.025,9,lineMat,-6,.0,z);box(.22,.025,9,lineMat,6,.0,z);
    }
-   // Rooftop plant, mechanical units and occasional giant neon sign.
-   box(w*.28,1.6,d*.22,concrete,x,h+.8,z);
-   for(let k=0;k<3;k++)box(.65,1.2,.7,mat(0x3c4a59,.7,.4),x-w*.3+k*w*.3,h+1.3,z);
-   if(Math.random()>.35){
-    const signMat=Math.random()>.5?neonPink:neonBlue;
-    box(w*.78,2.1,.24,signMat,x,h*.48,faceZ+side*.18);
-    box(w*.82,.12,.3,mat(0xd8e8f5,.35,.6),x,h*.48-1.2,faceZ+side*.2);
+   if(Math.abs(p)<1){
+    box(9,.025,.22,lineMat,z,.0,-6);box(9,.025,.22,lineMat,z,.0,6);
    }
   }
  }
- // Street trees and detailed light poles along the sidewalks.
- for(let z=600;z>-850;z-=34)for(const side of [-1,1]){
-  const x=side*23;
-  box(.22,7,.22,mat(0x566575,.42,.65),x,3.5,z);
-  const arm=box(1.9,.12,.12,mat(0x566575,.4,.65),x-side*.85,6.8,z);
-  const glow=new THREE.PointLight(0x9acfff,1.8,28);glow.position.set(x-side*1.6,6.4,z);scene.add(glow);
-  if((Math.floor(z/34)+20)%2===0){
-   const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.16,.22,3.2,7),mat(0x493b32,.9));trunk.position.set(side*27,1.6,z);scene.add(trunk);
-   const crown=new THREE.Mesh(new THREE.SphereGeometry(1.8,9,7),mat(0x123d3c,.95));crown.scale.set(1.1,1.25,1);crown.position.set(side*27,3.8,z);scene.add(crown);
+ // Crosswalks at every major junction.
+ for(let x=-560;x<=560;x+=140)for(let z=-560;z<=560;z+=140){
+  for(let k=-4;k<=4;k++){
+   box(2.2,.035,.65,lineMat,x+k*3.1,.012,z-22);
+   box(.65,.035,2.2,lineMat,x-22,.012,z+k*3.1);
   }
  }
- // Colored skyline glow behind the blocks.
- for(const [x,z,col] of [[-65,-150,0x123f9a],[70,-330,0x9c174f],[-95,-520,0x075c85],[90,120,0x5b1b70]]){
-  const glow=new THREE.PointLight(col,36,150);glow.position.set(x,35,z);scene.add(glow);
+ // Instanced architecture keeps the detailed map light enough for Android.
+ const palette=[0x182b3e,0x263546,0x303541,0x142b36,0x222d40];
+ const shellMats=palette.map(c=>mat(c,.64,.32));
+ const shellMeshes=shellMats.map(m=>{const im=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),m,260);im.castShadow=false;im.receiveShadow=true;scene.add(im);return im});
+ const winMats=[
+  new THREE.MeshStandardMaterial({color:0xffc77b,emissive:0xff9a42,emissiveIntensity:1.15,roughness:.35}),
+  new THREE.MeshStandardMaterial({color:0x83dfff,emissive:0x168acb,emissiveIntensity:1.0,roughness:.3}),
+  new THREE.MeshStandardMaterial({color:0x263c50,emissive:0x102238,emissiveIntensity:.25,roughness:.4})
+ ];
+ const windowMeshes=winMats.map(m=>{const im=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),m,6000);im.castShadow=false;scene.add(im);return im});
+ const signMeshes=[neonPink,neonBlue].map(m=>{const im=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),m,160);scene.add(im);return im});
+ const dummy=new THREE.Object3D(),counts=[0,0,0,0,0],winCounts=[0,0,0],signCounts=[0,0];
+ const put=(mesh,index,x,y,z,w,h,d)=>{dummy.position.set(x,y,z);dummy.scale.set(w,h,d);dummy.rotation.set(0,0,0);dummy.updateMatrix();mesh.setMatrixAt(index,dummy.matrix)};
+ // 64 blocks with varied building footprints and skyline heights.
+ for(let gx=-4;gx<4;gx++)for(let gz=-4;gz<4;gz++){
+  const cx=(gx+.5)*roadStep,cz=(gz+.5)*roadStep;
+  const district=Math.hypot(cx,cz);
+  const count=2+Math.floor(Math.random()*3);
+  for(let b=0;b<count;b++){
+   const w=19+Math.random()*19,d=20+Math.random()*22;
+   const x=cx+(Math.random()-.5)*54,z=cz+(Math.random()-.5)*54;
+   let h= district<220?52+Math.random()*100:district<410?28+Math.random()*65:18+Math.random()*42;
+   if(Math.abs(x)>extent-35||Math.abs(z)>extent-35)h*=.75;
+   const mi=Math.floor(Math.random()*palette.length),idx=counts[mi]++;
+   put(shellMeshes[mi],idx,x,h/2,z,w,h,d);
+   // Repeating illuminated windows on all four building faces.
+   const floors=Math.max(3,Math.floor(h/3.5)),colsF=Math.max(2,Math.floor(w/3.1)),colsS=Math.max(2,Math.floor(d/3.1));
+   for(let fl=1;fl<floors;fl++){
+    const wy=fl*3.5;
+    for(let c=0;c<colsF;c++){
+     const wx=x-w/2+(c+.5)*w/colsF;
+     const wi=Math.random()<.48?2:Math.random()<.55?0:1;
+     if(winCounts[wi]<6000){put(windowMeshes[wi],winCounts[wi]++,wx,wy,z+d/2+.035,w/colsF*.55,1.35,.08);if(winCounts[wi]<6000)put(windowMeshes[wi],winCounts[wi]++,wx,wy,z-d/2-.035,w/colsF*.55,1.35,.08)}
+    }
+    for(let c=0;c<colsS;c++){
+     const wz=z-d/2+(c+.5)*d/colsS,wi=Math.random()<.5?2:Math.random()<.55?0:1;
+     if(winCounts[wi]<6000){put(windowMeshes[wi],winCounts[wi]++,x+w/2+.035,wy,wz,.08,1.35,d/colsS*.55);if(winCounts[wi]<6000)put(windowMeshes[wi],winCounts[wi]++,x-w/2-.035,wy,wz,.08,1.35,d/colsS*.55)}
+    }
+   }
+   // Bright shop signs face the nearest street.
+   if(Math.random()>.35&&signCounts[0]<160){
+    const si=Math.random()>.5?0:1,face=z>cz?z-d/2-.12:z+d/2+.12;
+    put(signMeshes[si],signCounts[si]++,x,Math.min(h*.42,22),face,w*.7,2.4,.22);
+   }
+  }
+ }
+ shellMeshes.forEach((m,i)=>m.count=counts[i]);
+ windowMeshes.forEach((m,i)=>m.count=winCounts[i]);
+ signMeshes.forEach((m,i)=>m.count=signCounts[i]);
+ // Recognizable districts: central Shinjuku tower, Akihabara neon gate, park and canal.
+ const towerX=0,towerZ=-280;
+ box(34,150,34,mat(0x18283c,.42,.55),towerX,75,towerZ);
+ box(27,112,27,glass,towerX,142,towerZ);
+ for(let y=25;y<170;y+=12)box(37,.55,37,mat(0x4e657a,.4,.8),towerX,y,towerZ);
+ box(44,3,44,neonBlue,towerX,158,towerZ);
+ box(5,26,5,neonPink,towerX,173,towerZ);
+ const towerGlow=new THREE.PointLight(0x238cff,28,190);towerGlow.position.set(towerX,90,towerZ);scene.add(towerGlow);
+ // Neon commercial gate in the east district.
+ for(const x of [245,315]){box(5,25,5,mat(0x303b4a,.4,.7),x,12,0);box(82,3,5,neonPink,280,25,0)}
+ box(4,18,4,neonBlue,280,11,0);
+ // Green urban park with paths, trees and a small pond.
+ box(92,.22,92,mat(0x173d37,.98),210,-.08,210);
+ box(24,.28,24,mat(0x153c58,.2,.4),210,.02,210);
+ for(let x=174;x<=246;x+=18)for(let z=174;z<=246;z+=18){
+  if(Math.hypot(x-210,z-210)<48&&Math.hypot(x-210,z-210)>20){
+   const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.35,.5,4,7),mat(0x594535,.9));trunk.position.set(x,2,z);scene.add(trunk);
+   const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(3.1,1),mat(0x17604b,.95));crown.position.set(x,5,z);scene.add(crown);
+  }
+ }
+ // Waterfront canal and warehouse strip on the west side.
+ box(18,.32,1160,mat(0x103b59,.18,.65),-610,-.05,0);
+ for(let z=-520;z<=520;z+=70){
+  box(22,.5,5,mat(0x3b4b58,.8),-594,.05,z);
+  box(2,1.5,2,neonBlue,-603,.8,z);
+ }
+ for(let z=-500;z<=500;z+=140){
+  box(35,12,55,mat(0x343d49,.85),-500,6,z);
+  for(let k=0;k<4;k++)box(2,15,.35,mat(0x596c7a,.55),-518+k*11,7.5,z-27);
+ }
+ // Streetlights at each intersection; repeated meshes, no heavy dynamic shadows.
+ const lampMat=mat(0x64798b,.4,.75),lampGlow=new THREE.MeshStandardMaterial({color:0xd9f3ff,emissive:0x8acfff,emissiveIntensity:2});
+ for(let gx=-4;gx<=4;gx++)for(let gz=-4;gz<=4;gz++){
+  const x=gx*140,z=gz*140;
+  for(const sx of [-1,1])for(const sz of [-1,1]){
+   box(.22,7,.22,lampMat,x+sx*24,3.5,z+sz*24);
+   box(2.2,.16,.16,lampMat,x+sx*23,6.8,z+sz*24);
+   box(.5,.18,.42,lampGlow,x+sx*22,6.65,z+sz*24);
+  }
+ }
+ // Distant skyline silhouettes close the edge of the playable city.
+ for(let i=0;i<55;i++){
+  const a=i/55*Math.PI*2,r=670+Math.random()*55,x=Math.cos(a)*r,z=Math.sin(a)*r,h=35+Math.random()*90;
+  box(28,h,28,mat(0x101e2d,.9,.2),x,h/2,z);
  }
 }
 function makeTraffic(){for(let i=0;i<14;i++){const lane=[-11,-5.8,5.8,11][i%4];const c=makeCar([0x2773a8,0xe7e7e7,0xd5a02e,0x3eaa80,0x292e38][i%5],false);c.scale.setScalar(.72);c.position.set(lane,0,-180+i*52);traffic.push({mesh:c,v:7+Math.random()*10,lane})}}
@@ -161,7 +234,29 @@ for(const t of traffic){t.mesh.position.z+=t.v*dt;if(t.mesh.position.z>30)t.mesh
 const target=new THREE.Vector3(car.position.x,car.position.y+2.1,car.position.z);const offset=camMode?new THREE.Vector3(0,2.8,5.5):new THREE.Vector3(0,5.4,10.5);offset.applyAxisAngle(new THREE.Vector3(0,1,0),yaw);camera.position.lerp(target.clone().add(offset),1-Math.pow(.001,dt));camera.lookAt(target.clone().add(dir.clone().multiplyScalar(-5)));
 const p=rain.geometry.attributes.position.array;for(let i=0;i<p.length;i+=3){p[i+1]-=38*dt;if(p[i+1]<0){p[i+1]=70;p[i]=car.position.x+(Math.random()-.5)*180;p[i+2]=car.position.z+(Math.random()-.5)*180}}rain.geometry.attributes.position.needsUpdate=true;rain.position.set(car.position.x,0,car.position.z);
 const kmh=Math.round(Math.abs(speed)*3.6);ui.speed.innerHTML=String(kmh).padStart(3,'0')+'<small> KM/H</small>';ui.gear.textContent='GEAR '+Math.max(1,Math.min(6,Math.floor(kmh/45)+1))+' · '+(drift>.5?'DRIFT':'SPORT');drawMap();renderer.render(scene,camera)}
-function drawMap(){const c=document.querySelector('#map'),ctx=c.getContext('2d');ctx.clearRect(0,0,284,284);ctx.save();ctx.translate(142,142);ctx.strokeStyle='#345066';ctx.lineWidth=13;for(let i=-3;i<=3;i++){ctx.beginPath();ctx.moveTo(i*38,-142);ctx.lineTo(i*38,142);ctx.stroke();ctx.beginPath();ctx.moveTo(-142,i*38);ctx.lineTo(142,i*38);ctx.stroke()}ctx.fillStyle='#ff4e79';ctx.beginPath();ctx.arc(0,0,7,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#ff4e79';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(Math.sin(yaw)*20,Math.cos(yaw)*20);ctx.stroke();ctx.restore()}
+function drawMap(){
+ const c=document.querySelector('#map'),ctx=c.getContext('2d'),S=284,scale=.205;
+ ctx.clearRect(0,0,S,S);ctx.save();ctx.translate(S/2,S/2);
+ ctx.fillStyle='#07111d';ctx.fillRect(-142,-142,284,284);
+ // Streets are drawn in world coordinates relative to the player's position.
+ const px=car.position.x,pz=car.position.z;
+ for(let n=-8;n<=8;n++){
+  const world=n*140;
+  const sx=(world-px)*scale,sz=(world-pz)*scale;
+  ctx.fillStyle=(n===0||Math.abs(n)===2)?'#536a7c':'#34495b';
+  ctx.fillRect(sx-3,-142,6,284);ctx.fillRect(-142,sz-3,284,6);
+ }
+ // Park and canal landmarks.
+ ctx.fillStyle='#17634e';ctx.fillRect((164-px)*scale,(164-pz)*scale,92*scale,92*scale);
+ ctx.fillStyle='#14547a';ctx.fillRect((-619-px)*scale,-142,18*scale,284);
+ // Major landmarks.
+ for(const [x,z,col] of [[0,-280,'#42cfff'],[280,0,'#ff4d88'],[210,210,'#54e0a4']]){
+  ctx.fillStyle=col;ctx.beginPath();ctx.arc((x-px)*scale,(z-pz)*scale,3.5,0,Math.PI*2);ctx.fill();
+ }
+ // Player marker and heading.
+ ctx.translate(0,0);ctx.rotate(-yaw);ctx.fillStyle='#ff4e79';ctx.beginPath();ctx.moveTo(0,-9);ctx.lineTo(6,7);ctx.lineTo(0,4);ctx.lineTo(-6,7);ctx.closePath();ctx.fill();
+ ctx.restore();
+}
 init().catch(console.error);
 </script>
 </body></html>
