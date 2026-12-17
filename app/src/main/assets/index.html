@@ -4,7 +4,22 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>TOKYO STREET RACING</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#05070d;color:#fff;font-family:Inter,system-ui,Arial}canvas{display:block}#hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 2px 8px #000}#brand{position:absolute;top:22px;left:24px;font-weight:900;letter-spacing:.16em;font-size:13px;color:#e8f5ff}#brand span{color:#ff4e79}#mode{position:absolute;top:48px;left:24px;font-size:10px;letter-spacing:.22em;color:#91a7bd}#speed{position:absolute;right:28px;bottom:24px;text-align:right;font-weight:900;font-size:clamp(48px,8vw,82px);line-height:.85}#speed small{font-size:12px;letter-spacing:.2em;color:#a9c3d8}#gear{font-size:14px;color:#ff557f;letter-spacing:.15em;margin-top:9px}#objective{position:absolute;left:24px;bottom:28px;background:#07101dcc;border:1px solid #ffffff22;border-left:3px solid #ff4e79;padding:12px 16px;max-width:260px;backdrop-filter:blur(10px)}#objective b{font-size:10px;letter-spacing:.2em;color:#ff7795}#objective div{font-size:13px;margin-top:5px}#map{position:absolute;right:22px;top:20px;width:142px;height:142px;border:1px solid #9cb9d655;border-radius:50%;background:#08111dcc;box-shadow:0 0 28px #0008}#hint{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);font-size:10px;letter-spacing:.1em;color:#b5c8d8;background:#06101bbd;padding:7px 12px;border-radius:20px;white-space:nowrap}#status{position:absolute;top:22px;right:190px;font-size:10px;letter-spacing:.12em;color:#b7d2e5}#weather{color:#ff7895}#touch{position:absolute;bottom:110px;left:18px;display:none;gap:8px;pointer-events:auto}#touch button{width:54px;height:54px;border:1px solid #ffffff55;background:#06101bcc;color:white;border-radius:14px;font-size:20px}#touch #gas{margin-left:26px;background:#a31d45aa} @media(pointer:coarse){#touch{display:flex}#hint{bottom:82px}}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080e17;color:#fff;font-family:Inter,system-ui,Arial}canvas{display:block}
+#hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 2px 8px #000}
+#brand{position:absolute;top:12px;left:14px;font-weight:900;letter-spacing:.14em;font-size:clamp(11px,2vw,16px);color:#e8f5ff}
+#brand span{color:#ff4e79}#mode{position:absolute;top:34px;left:14px;font-size:9px;letter-spacing:.18em;color:#a8bed0}
+#speed{position:absolute;right:16px;bottom:14px;text-align:right;font-weight:900;font-size:clamp(38px,7vw,58px);line-height:.85}
+#speed small{font-size:10px;letter-spacing:.16em;color:#a9c3d8}#gear{font-size:10px;color:#ff7795;letter-spacing:.12em;margin-top:7px}
+#objective{position:absolute;left:14px;top:76px;background:#07101ddd;border:1px solid #ffffff26;border-left:3px solid #ff4e79;padding:9px 12px;max-width:210px;backdrop-filter:blur(8px)}
+#objective b{font-size:9px;letter-spacing:.18em;color:#ff7795}#objective div{font-size:11px;margin-top:4px}
+#map{position:absolute;right:12px;top:10px;width:clamp(76px,13vw,106px);height:clamp(76px,13vw,106px);border:1px solid #9cb9d655;border-radius:50%;background:#08111dcc;box-shadow:0 0 18px #0008}
+#hint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);font-size:8px;letter-spacing:.08em;color:#c4d4df;background:#06101bd9;padding:6px 9px;border-radius:16px;white-space:nowrap}
+#status{position:absolute;top:14px;right:130px;font-size:9px;letter-spacing:.1em;color:#b7d2e5}#weather{color:#ff7895}
+#touch{position:absolute;bottom:12px;left:12px;display:none;gap:5px;pointer-events:auto;align-items:center}
+#touch button{width:40px;height:40px;border:1px solid #ffffff66;background:#06101be8;color:white;border-radius:11px;font-size:16px;touch-action:none}
+#touch #gas{margin-left:9px;background:#a31d45e8}
+@media(pointer:coarse){#touch{display:flex}#hint{bottom:58px;max-width:48vw;overflow:hidden;text-overflow:ellipsis}}
+@media(max-height:380px){#objective{top:66px;max-width:175px;padding:7px 9px}#objective div{font-size:10px}#touch button{width:36px;height:36px}#touch{bottom:8px;left:9px;gap:4px}#hint{bottom:8px;left:47%;font-size:7px}#speed{font-size:42px;right:12px;bottom:10px}#map{width:78px;height:78px}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/webgpu":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.webgpu.js"}}</script>
 </head>
@@ -16,7 +31,7 @@ let scene,camera,renderer,car,carBody,frontWheels=[],rearWheels=[],rain,clouds,c
 const keys={}, buildings=[], traffic=[], rainDrops=[]; let speed=0,steer=0,yaw=0,drift=0,nitro=0,camMode=0,wet=0.65,roadLines=[];
 const ui={speed:document.querySelector('#speed'),gear:document.querySelector('#gear'),renderer:document.querySelector('#renderer'),weather:document.querySelector('#weather')};
 const mat=(color,rough=.7,metal=0)=>new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal});
-const asphalt=mat(0x101a24,.28,.42),concrete=mat(0x303b48,.85),glass=new THREE.MeshPhysicalMaterial({color:0x122d43,roughness:.12,metalness:.65,transparent:true,opacity:.88}),neonPink=new THREE.MeshStandardMaterial({color:0xff286f,emissive:0xff124e,emissiveIntensity:2}),neonBlue=new THREE.MeshStandardMaterial({color:0x22c9ff,emissive:0x087dff,emissiveIntensity:1.8});
+const asphalt=mat(0x1b2834,.38,.22),concrete=mat(0x303b48,.85),glass=new THREE.MeshPhysicalMaterial({color:0x122d43,roughness:.12,metalness:.65,transparent:true,opacity:.88}),neonPink=new THREE.MeshStandardMaterial({color:0xff286f,emissive:0xff124e,emissiveIntensity:2}),neonBlue=new THREE.MeshStandardMaterial({color:0x22c9ff,emissive:0x087dff,emissiveIntensity:1.8});
 function box(w,h,d,material,x,y,z,parent=scene){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
 function makeCar(color=0xe52b52){const root=new THREE.Group();const paint=new THREE.MeshPhysicalMaterial({color,metalness:.78,roughness:.22,clearcoat:1,clearcoatRoughness:.08});box(2.05,.48,4.3,paint,0,.72,0,root);box(1.7,.62,1.95,paint,0,1.18,-.28,root);box(1.58,.5,1.72,glass,0,1.22,-.28,root);box(1.95,.13,1.15,mat(0x11151c,.3,.6),0,.42,-1.48,root);box(1.95,.13,.8,mat(0x11151c,.3,.6),0,.45,1.55,root);
 for(const x of [-.83,.83]){for(const z of [-1.35,1.35]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.43,.43,.28,20),mat(0x090b10,.85,.1));wheel.rotation.z=Math.PI/2;wheel.position.set(x,.48,z);root.add(wheel);const hub=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.295,12),mat(0x9eabb8,.3,.8));hub.rotation.z=Math.PI/2;hub.position.copy(wheel.position);root.add(hub);if(z<0)frontWheels.push(wheel)}}
@@ -26,7 +41,7 @@ function makeCity(){const ground=new THREE.Mesh(new THREE.PlaneGeometry(1200,120
 // Road grid, broad avenue and cross streets
 for(let i=-5;i<=5;i++){const z=i*42;box(22,.08,1200,asphalt,0,-.02,z);box(1200,.08,18,asphalt,0,-.01,z);for(let x=-550;x<550;x+=14){const dash=box(.22,.015,5,mat(0x9aa9b5,.8),x,.04,z);dash.position.x=x}}
 // Procedural blocks: varied towers, signs, windows, rooftop equipment
-for(let gx=-5;gx<=5;gx++)for(let gz=-5;gz<=5;gz++){if(Math.abs(gx)<=0&&Math.abs(gz)<=0)continue;const cx=gx*42+(Math.random()-.5)*7,cz=gz*42+(Math.random()-.5)*7;for(let n=0;n<2;n++){const w=8+Math.random()*12,d=8+Math.random()*12,h=12+Math.random()*62;const x=cx+(n?12:-12),z=cz+(Math.random()-.5)*13;const shell=mat([0x182535,0x29313c,0x34313a,0x182c37][Math.floor(Math.random()*4)],.65,.25);box(w,h,d,shell,x,h/2,z);const floors=Math.floor(h/3.4);for(let f=1;f<floors;f++){const strip=box(w*.88,.55,.035,Math.random()>.5?neonBlue:mat(0x7c9aaa,.3,.5),x,h-(f*3.4),z+d/2+.02);strip.material=strip.material.clone();strip.material.emissive=new THREE.Color(0x17445b);strip.material.emissiveIntensity=.5}
+for(let gx=-4;gx<=4;gx++)for(let gz=-4;gz<=4;gz++){if(Math.abs(gx)<=0&&Math.abs(gz)<=0)continue;const cx=gx*42+(Math.random()-.5)*7,cz=gz*42+(Math.random()-.5)*7;for(let n=0;n<2;n++){const w=8+Math.random()*12,d=8+Math.random()*12,h=12+Math.random()*62;const x=cx+(n?12:-12),z=cz+(Math.random()-.5)*13;const shell=mat([0x182535,0x29313c,0x34313a,0x182c37][Math.floor(Math.random()*4)],.65,.25);box(w,h,d,shell,x,h/2,z);const floors=Math.floor(h/3.4);for(let f=1;f<floors;f++){const strip=box(w*.88,.55,.035,Math.random()>.5?neonBlue:mat(0x7c9aaa,.3,.5),x,h-(f*3.4),z+d/2+.02);strip.material=strip.material.clone();strip.material.emissive=new THREE.Color(0x17445b);strip.material.emissiveIntensity=.5}
 if(Math.random()>.35){const sign=box(w*.7,1.5,.18,Math.random()>.5?neonPink:neonBlue,x,h*.35,z+d/2+.16);sign.material=sign.material.clone();}
 box(w*.25,1.2,d*.25,concrete,x,h+.6,z);
 }}
@@ -37,8 +52,17 @@ function makeTraffic(){for(let i=0;i<18;i++){const c=makeCar([0x2773a8,0xe7e7e7,
 function makeWeather(){const geo=new THREE.BufferGeometry(),N=1800,arr=new Float32Array(N*3);for(let i=0;i<N;i++){arr[i*3]=(Math.random()-.5)*180;arr[i*3+1]=Math.random()*70;arr[i*3+2]=(Math.random()-.5)*180}geo.setAttribute('position',new THREE.BufferAttribute(arr,3));rain=new THREE.Points(geo,new THREE.PointsMaterial({color:0x9ccfff,size:.13,transparent:true,opacity:.58}));scene.add(rain);
 for(let i=0;i<9;i++){const cloud=new THREE.Mesh(new THREE.SphereGeometry(1,12,8),new THREE.MeshStandardMaterial({color:0x202b3b,roughness:1,transparent:true,opacity:.35}));cloud.scale.set(24+Math.random()*30,4+Math.random()*3,12+Math.random()*18);cloud.position.set((Math.random()-.5)*400,65+Math.random()*18,(Math.random()-.5)*400);scene.add(cloud)}}
 async function init(){scene=new THREE.Scene();scene.background=new THREE.Color(0x080e1c);scene.fog=new THREE.FogExp2(0x0a1322,.0035);camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,1500);camera.position.set(0,6,12);
-try{const THREEGPU=await import('three/webgpu');renderer=new THREEGPU.WebGPURenderer({antialias:true, powerPreference:'high-performance'});await renderer.init();ui.renderer.textContent='WEBGPU'}catch(e){renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});ui.renderer.textContent='WEBGL FALLBACK'}
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.body.appendChild(renderer.domElement);
+// Android WebView: use the broadly supported WebGL renderer instead of WebGPU.
+renderer=new THREE.WebGLRenderer({antialias:false,alpha:false,powerPreference:'high-performance'});
+ui.renderer.textContent='WEBGL';
+renderer.setPixelRatio(Math.min(devicePixelRatio,1));
+renderer.setSize(innerWidth,innerHeight);
+renderer.setClearColor(0x080e17,1);
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.25;
+renderer.shadowMap.enabled=false;
+document.body.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0x91b9e7,0x10131b,1.3));const moon=new THREE.DirectionalLight(0x8bbaff,2.2);moon.position.set(-60,100,30);moon.castShadow=true;moon.shadow.mapSize.set(1024,1024);scene.add(moon);const cityGlow=new THREE.PointLight(0xff2b70,45,150);cityGlow.position.set(0,22,-45);scene.add(cityGlow);
 makeCity();car=makeCar();car.position.set(0,0,0);makeTraffic();makeWeather();window.addEventListener('resize',resize);window.addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='c')camMode=(camMode+1)%2});window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);document.querySelectorAll('[data-key]').forEach(b=>{const k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});animate()}
 function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}
