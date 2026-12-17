@@ -164,7 +164,7 @@ function makeCity(){
  windowMeshes.forEach((m,i)=>m.count=winCounts[i]);
  signMeshes.forEach((m,i)=>m.count=signCounts[i]);
  // Recognizable districts: central Shinjuku tower, Akihabara neon gate, park and canal.
- const towerX=0,towerZ=-280;
+ const towerX=70,towerZ=-350;
  box(34,150,34,mat(0x18283c,.42,.55),towerX,75,towerZ);
  box(27,112,27,glass,towerX,142,towerZ);
  for(let y=25;y<170;y+=12)box(37,.55,37,mat(0x4e657a,.4,.8),towerX,y,towerZ);
@@ -172,8 +172,8 @@ function makeCity(){
  box(5,26,5,neonPink,towerX,173,towerZ);
  const towerGlow=new THREE.PointLight(0x238cff,28,190);towerGlow.position.set(towerX,90,towerZ);scene.add(towerGlow);
  // Neon commercial gate in the east district.
- for(const x of [245,315]){box(5,25,5,mat(0x303b4a,.4,.7),x,12,0);box(82,3,5,neonPink,280,25,0)}
- box(4,18,4,neonBlue,280,11,0);
+ for(const x of [315,385]){box(5,25,5,mat(0x303b4a,.4,.7),x,12,70);box(82,3,5,neonPink,350,25,70)}
+ box(4,18,4,neonBlue,350,11,70);
  // Green urban park with paths, trees and a small pond.
  box(92,.22,92,mat(0x173d37,.98),210,-.08,210);
  box(24,.28,24,mat(0x153c58,.2,.4),210,.02,210);
@@ -250,7 +250,7 @@ function drawMap(){
  ctx.fillStyle='#17634e';ctx.fillRect((164-px)*scale,(164-pz)*scale,92*scale,92*scale);
  ctx.fillStyle='#14547a';ctx.fillRect((-619-px)*scale,-142,18*scale,284);
  // Major landmarks.
- for(const [x,z,col] of [[0,-280,'#42cfff'],[280,0,'#ff4d88'],[210,210,'#54e0a4']]){
+ for(const [x,z,col] of [[70,-350,'#42cfff'],[350,70,'#ff4d88'],[210,210,'#54e0a4']]){
   ctx.fillStyle=col;ctx.beginPath();ctx.arc((x-px)*scale,(z-pz)*scale,3.5,0,Math.PI*2);ctx.fill();
  }
  // Player marker and heading.
