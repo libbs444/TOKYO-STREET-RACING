@@ -21,7 +21,7 @@
 @media(pointer:coarse){#touch{display:flex}#hint{bottom:58px;max-width:48vw;overflow:hidden;text-overflow:ellipsis}}
 @media(max-height:380px){#objective{top:66px;max-width:175px;padding:7px 9px}#objective div{font-size:10px}#touch button{width:36px;height:36px}#touch{bottom:8px;left:9px;gap:4px}#hint{bottom:8px;left:47%;font-size:7px}#speed{font-size:42px;right:12px;bottom:10px}#map{width:78px;height:78px}}
 </style>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/webgpu":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.webgpu.js"}}</script>
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
 </head>
 <body>
 <div id="hud"><div id="brand">TOKYO <span>/</span> STREET RACING</div><div id="mode">OPEN WORLD // NIGHT DRIVE</div><div id="status">RENDER: <span id="renderer">INITIALIZING</span> &nbsp; <span id="weather">RAIN</span></div><canvas id="map" width="284" height="284"></canvas><div id="objective"><b>FREE ROAM</b><div>Explore the neon district. Find your line.</div></div><div id="speed">000<small> KM/H</small><div id="gear">GEAR 1 · SPORT</div></div><div id="hint">WASD / ARROWS · SPACE DRIFT · SHIFT NITRO · C TO CAMERA</div><div id="touch"><button data-key="a">◀</button><button data-key="d">▶</button><button data-key="w">▲</button><button data-key="s">▼</button><button id="gas" data-key="shift">⚡</button></div></div>
